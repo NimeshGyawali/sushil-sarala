@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>शुभ विवाह निमन्त्रणा</title>
-<meta name="claude:search" content="A digital Nepali wedding invitation card in traditional deep red and gold. Guests tap a sealed envelope bearing their name and the card slides out, showing the couple, the reception party date, time and a map button. A host panel creates a personal link for each guest to send by WhatsApp or Messenger.">
+<meta name="claude:search" content="A digital Nepali wedding invitation card in traditional deep red and gold. Guests tap a sealed envelope bearing their name and the card slides out, showing the couple, the reception party date, time and a map button. Couples and whole families get their own label. A host panel creates a personal link for each guest to send by WhatsApp or Messenger.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Tiro+Devanagari+Hindi&family=Mukta:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -49,7 +49,7 @@ button{font:inherit;cursor:pointer}
   <div class="envwrap">
     <p class="to">आदरणीय</p>
     <p class="gname" id="gname">सम्माननीय अतिथि ज्यू</p>
-    <p class="chulo" id="chulo" hidden>चुलो निम्तो · सपरिवार</p>
+    <p class="chulo" id="chulo" hidden></p>
     <button class="envelope" id="openBtn" aria-label="निमन्त्रणा खोल्नुहोस्">
       <div class="e-back"></div>
       <div class="e-card">शुभ विवाह</div>
@@ -197,12 +197,12 @@ details{margin-top:12px}summary{cursor:pointer;color:var(--red);font-weight:600;
   <p class="split" id="split"></p>
 
   <h2>अतिथि थप्नुहोस्</h2>
-  <div class="legend"><span><b>श्रीमान्</b> पुरुष</span><span><b>श्रीमती</b> विवाहित महिला</span><span><b>सुश्री</b> अविवाहित महिला</span><span><b>चुलो</b> सम्पूर्ण परिवार</span></div>
-  <p class="hint">एक लाइनमा एक जना। नामको सुरुमा श्रीमान्, श्रीमती, सुश्री वा चुलो (चु.) लेख्नुहोस्। नलेखेमा तल छानिएको सम्बोधन लाग्छ।</p>
-  <textarea id="names" placeholder="श्रीमान् राम बहादुर थापा&#10;श्रीमती कमला श्रेष्ठ&#10;सुश्री अनिशा पौडेल&#10;चु. हरि प्रसाद अर्याल"></textarea>
+  <div class="legend"><span><b>श्रीमान्</b> पुरुष</span><span><b>श्रीमती</b> विवाहित महिला</span><span><b>श्रीमान् तथा श्रीमती</b> दम्पती</span><span><b>सुश्री</b> अविवाहित महिला</span><span><b>चुलो</b> सम्पूर्ण परिवार</span></div>
+  <p class="hint">एक लाइनमा एक जना। नामको सुरुमा श्रीमान्, श्रीमती, दम्पती, सुश्री वा चुलो (चु.) लेख्नुहोस्। दम्पतीमा दुवैको नाम / ले छुट्याउन सकिन्छ। नलेखेमा तल छानिएको सम्बोधन लाग्छ।</p>
+  <textarea id="names" placeholder="श्रीमान् राम बहादुर थापा&#10;श्रीमती कमला श्रेष्ठ&#10;दम्पती राम थापा / सीता थापा&#10;सुश्री अनिशा पौडेल&#10;चु. हरि प्रसाद अर्याल"></textarea>
   <div class="row">
     <label for="deft" style="margin:0">सम्बोधन नलेखेमा</label>
-    <select id="deft" style="width:auto"><option value="m">श्रीमान्</option><option value="f">श्रीमती</option><option value="u">सुश्री</option><option value="c">चुलो (सपरिवार)</option></select>
+    <select id="deft" style="width:auto"><option value="m">श्रीमान्</option><option value="f">श्रीमती</option><option value="b">श्रीमान् तथा श्रीमती</option><option value="u">सुश्री</option><option value="c">चुलो (सपरिवार)</option></select>
     <label for="famn" style="margin:0">चुलोमा अनुमानित जना</label>
     <input id="famn" type="number" min="1" max="30" value="4" style="width:80px">
   </div>
@@ -212,7 +212,7 @@ details{margin-top:12px}summary{cursor:pointer;color:var(--red);font-weight:600;
   <h2>अतिथि सूची</h2>
   <div class="tools">
     <input id="q" type="search" placeholder="नामले खोज्नुहोस्" aria-label="खोज्नुहोस्">
-    <select id="flt" aria-label="छान्नुहोस्"><option value="all">सबै</option><option value="todo">पठाउन बाँकी</option><option value="sent">पठाइसकेको</option><option value="m">श्रीमान्</option><option value="f">श्रीमती</option><option value="u">सुश्री</option><option value="c">चुलो</option></select>
+    <select id="flt" aria-label="छान्नुहोस्"><option value="all">सबै</option><option value="todo">पठाउन बाँकी</option><option value="sent">पठाइसकेको</option><option value="m">श्रीमान्</option><option value="f">श्रीमती</option><option value="b">दम्पती</option><option value="u">सुश्री</option><option value="c">चुलो</option></select>
   </div>
   <div class="gl" id="gl"></div>
 
@@ -240,10 +240,10 @@ const dec=h=>{try{const b=h.match(/../g).map(x=>parseInt(x,16));return new TextD
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const np=n=>String(n).replace(/\d/g,d=>'०१२३४५६७८९'[d]);
-const T={m:'श्रीमान्',f:'श्रीमती',u:'सुश्री',c:'चुलो'};
-const KW=[['श्रीमान्','m'],['श्रीमान','m'],['श्रीमती','f'],['सुश्री','u'],['चुलो','c'],['चु.','c'],['चु ','c'],['श्री','m']];
+const T={m:'श्रीमान्',f:'श्रीमती',b:'श्रीमान् तथा श्रीमती',u:'सुश्री',c:'चुलो'};
+const KW=[['श्रीमान् तथा श्रीमती','b'],['श्रीमान्/श्रीमती','b'],['दम्पती','b'],['श्रीमान्','m'],['श्रीमान','m'],['श्रीमती','f'],['सुश्री','u'],['चुलो','c'],['चु.','c'],['चु ','c'],['श्री','m']];
 const parseG=d=>{d=(d||'').trim().slice(0,120);const i=d.indexOf('|');return i>0&&T[d.slice(0,i)]?{t:d.slice(0,i),n:d.slice(i+1).trim()}:{t:'',n:d}};
-const display=g=>g.t==='c'?'श्री '+g.n+' ज्यू सपरिवार':(g.t?T[g.t]+' ':'')+g.n+(/ज्यू$/.test(g.n)?'':' ज्यू');
+const display=g=>g.t==='c'?'श्री '+g.n+' ज्यू सपरिवार':g.t==='b'?(g.n.includes('/')?'श्रीमान् '+g.n.split('/')[0].trim()+' तथा श्रीमती '+g.n.split('/').slice(1).join(' ').trim()+' ज्यू':'श्रीमान् तथा श्रीमती '+g.n+' ज्यू'):(g.t?T[g.t]+' ':'')+g.n+(/ज्यू$/.test(g.n)?'':' ज्यू');
 const splitLine=(line,def)=>{for(const[k,t]of KW){if(line.startsWith(k)&&(k.endsWith('.')||k.endsWith(' ')||/^\s/.test(line.slice(k.length)))){const n=line.slice(k.length).trim();if(n)return{t,n}}}return{t:def,n:line}};
 
 function route(){
@@ -256,7 +256,8 @@ function route(){
   if(h.startsWith('g-'))g=parseG(dec(h.slice(2)));
   const full=g.n?display(g):'सम्माननीय अतिथि ज्यू';
   $('gname').textContent=full;$('gname2').textContent=full;
-  $('chulo').hidden=g.t!=='c';
+  const badge={c:'चुलो निम्तो · सपरिवार',b:'दम्पती निम्तो · श्रीमान् तथा श्रीमती'}[g.t]||'';
+  $('chulo').textContent=badge;$('chulo').hidden=!badge;
   document.title='शुभ विवाह निमन्त्रणा — '+full;
 }
 
@@ -290,7 +291,7 @@ $('add').addEventListener('click',()=>{
   let added=0,dup=0;
   for(const line of lines){const g=splitLine(line,def);
     if(guests.some(x=>x.n===g.n&&x.t===g.t)){dup++;continue}
-    guests.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:g.t,n:g.n,p:g.t==='c'?fam:1,sent:'',via:'',at:stamp()});added++}
+    guests.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:g.t,n:g.n,p:g.t==='c'?fam:g.t==='b'?2:1,sent:'',via:'',at:stamp()});added++}
   save();$('names').value='';store.set('biwah-names','');
   $('err').textContent=dup?np(dup)+' जना पहिल्यै सूचीमा भएकाले दोहोर्‍याइएन।':'';
   render();
@@ -300,7 +301,7 @@ function stats(){
   const tot=guests.length,ppl=guests.reduce((a,g)=>a+(+g.p||0),0),sent=guests.filter(g=>g.sent).length;
   const by=k=>guests.filter(g=>g.t===k).length;
   $('stats').innerHTML=[['कुल निमन्त्रणा',tot],['अनुमानित जना',ppl],['पठाइसकेको',sent],['पठाउन बाँकी',tot-sent]].map(([l,v])=>`<div class="stat"><small>${l}</small><b>${np(v)}</b></div>`).join('');
-  $('split').textContent=`श्रीमान् ${np(by('m'))} · श्रीमती ${np(by('f'))} · सुश्री ${np(by('u'))} · चुलो ${np(by('c'))} परिवार`;
+  $('split').textContent=`श्रीमान् ${np(by('m'))} · श्रीमती ${np(by('f'))} · दम्पती ${np(by('b'))} · सुश्री ${np(by('u'))} · चुलो ${np(by('c'))} परिवार`;
 }
 function render(){
   stats();
@@ -335,7 +336,7 @@ $('gl').addEventListener('click',e=>{
 });
 $('gl').addEventListener('change',e=>{
   const el=e.target.closest('[data-k]');if(!el)return;const g=gOf(el);if(!g)return;
-  if(el.dataset.k==='t'){g.t=el.value;if(g.t==='c'&&g.p<2)g.p=Math.max(2,parseInt($('famn').value)||4)}
+  if(el.dataset.k==='t'){g.t=el.value;if(g.t==='c'&&g.p<3)g.p=Math.max(2,parseInt($('famn').value)||4);if(g.t==='b'&&g.p<2)g.p=2}
   else g.p=Math.max(1,Math.min(30,parseInt(el.value)||1));
   save();render();
 });
