@@ -1,0 +1,94 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Sushil and Sarala wedding reception invitation (deleted automatically on 2026-12-14, 28 Mangsir 2083)
+Parameters:
+  AmiId:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+Resources:
+  WebSG:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Invitation web traffic (HTTP and HTTPS only)
+      SecurityGroupIngress:
+        - {IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: 0.0.0.0/0}
+        - {IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 0.0.0.0/0}
+      Tags: [{Key: Name, Value: sushil-sarala}]
+  Role:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement: [{Effect: Allow, Principal: {Service: ec2.amazonaws.com}, Action: sts:AssumeRole}]
+      ManagedPolicyArns: [arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore]
+  Profile:
+    Type: AWS::IAM::InstanceProfile
+    Properties: {Roles: [!Ref Role]}
+  Server:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref AmiId
+      InstanceType: t3.micro
+      IamInstanceProfile: !Ref Profile
+      SecurityGroupIds: [!GetAtt WebSG.GroupId]
+      MetadataOptions: {HttpTokens: required}
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs: {VolumeSize: 8, VolumeType: gp3, Encrypted: true, DeleteOnTermination: true}
+      Tags: [{Key: Name, Value: sushil-sarala}]
+      UserData:
+        Fn::Base64: |
+          #!/bin/bash
+          set -euxo pipefail
+          RAW=https://raw.githubusercontent.com/NimeshGyawali/sushil-sarala/main/server
+          useradd --system --home /var/lib/invite --create-home invite || true
+          useradd --system --home /var/lib/caddy --create-home caddy || true
+          mkdir -p /opt/invite /etc/caddy
+          for f in server.py index.html preview.jpg; do curl -fsSL "$RAW/$f" -o /opt/invite/$f; done
+          curl -fsSL "$RAW/Caddyfile" -o /etc/caddy/Caddyfile
+          curl -fsSL "https://caddyserver.com/api/download?os=linux&arch=amd64" -o /usr/local/bin/caddy
+          chmod +x /usr/local/bin/caddy
+          cat > /etc/systemd/system/invite.service <<'UNIT'
+          [Unit]
+          Description=Wedding invitation app
+          After=network.target
+          [Service]
+          User=invite
+          Environment=INVITE_DB=/var/lib/invite/invite.db
+          ExecStart=/usr/bin/python3 /opt/invite/server.py
+          Restart=always
+          [Install]
+          WantedBy=multi-user.target
+          UNIT
+          cat > /etc/systemd/system/caddy.service <<'UNIT'
+          [Unit]
+          Description=Caddy HTTPS
+          After=network-online.target
+          [Service]
+          User=caddy
+          ExecStart=/usr/local/bin/caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+          Restart=always
+          AmbientCapabilities=CAP_NET_BIND_SERVICE
+          Environment=XDG_DATA_HOME=/var/lib/caddy XDG_CONFIG_HOME=/var/lib/caddy
+          [Install]
+          WantedBy=multi-user.target
+          UNIT
+          cat > /usr/local/bin/invite-update <<'UPD'
+          #!/bin/bash
+          set -e
+          RAW=https://raw.githubusercontent.com/NimeshGyawali/sushil-sarala/main/server
+          for f in server.py index.html preview.jpg; do curl -fsSL "$RAW/$f?$(date +%s)" -o /opt/invite/$f.new && mv /opt/invite/$f.new /opt/invite/$f; done
+          systemctl restart invite
+          UPD
+          chmod +x /usr/local/bin/invite-update
+          systemctl daemon-reload
+          systemctl enable --now invite caddy
+  IP:
+    Type: AWS::EC2::EIP
+    Properties:
+      InstanceId: !Ref Server
+      Tags: [{Key: Name, Value: sushil-sarala}]
+Outputs:
+  PublicIP:
+    Value: !Ref IP
+  InstanceId:
+    Value: !Ref Server
