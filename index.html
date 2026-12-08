@@ -177,6 +177,7 @@ button{font:inherit;cursor:pointer}
 .pdef{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 .pdef label{display:flex!important;align-items:center;justify-content:space-between;gap:8px;margin:0!important;background:#fff;border:1px solid #e8c98a;border-radius:8px;padding:6px 6px 6px 12px;font-weight:600;color:var(--red)}
 .pdef input{width:70px!important;padding:6px 8px!important}
+.sync{margin:10px 0 4px;padding:8px 12px;border-radius:8px;font-size:14.5px;background:#fff;border:1px solid #e8c98a;color:#6b4a3a}.sync.ok{background:#e9f6ec;border-color:#9fd3ae;color:#1d6b35}.sync.err,.sync.off{background:#fdeceb;border-color:#e3a0a0;color:#8a1f1f}.sync.local{background:#fff4e0}
 .err{color:#b00020;font-size:14px;margin:6px 0 0;min-height:1em}
 .ok{color:#1d6b35;font-size:14px;margin:6px 0 0}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:8px 0 4px}
@@ -211,6 +212,7 @@ details{margin-top:12px}summary{cursor:pointer;color:var(--red);font-weight:600;
   <h1>अतिथि सूची र निमन्त्रणा पठाउने</h1>
   <p class="hint">यहाँ थपिएका सबै अतिथिको रेकर्ड यही ब्राउजरमा सुरक्षित रहन्छ। गन्ती, पठाएको/नपठाएको सबै यहीँ देखिन्छ।</p>
 
+  <p class="sync" id="sync" role="status"></p>
   <div class="stats" id="stats"></div>
   <p class="split" id="split"></p>
 
@@ -239,7 +241,7 @@ details{margin-top:12px}summary{cursor:pointer;color:var(--red);font-weight:600;
     <summary>सेटिङ, निर्यात र ब्याकअप</summary>
     <label for="base">निमन्त्रणाको मूल लिङ्क</label>
     <input id="base" placeholder="https://sushil-sarala.netlify.app">
-    <p class="hint">आफ्नै डोमेनमा राख्दा यो आफैं भरिन्छ।</p>
+    <p class="hint">अतिथिलाई जाने लिङ्क यही हो।</p>
     <div class="row">
       <button class="btn s" id="csvCopy">सूची कपी (Excel का लागि)</button>
       <button class="btn s" id="csvDl">CSV डाउनलोड</button>
@@ -267,7 +269,7 @@ const splitLine=(line,def)=>{for(const[k,t]of KW){if(line.startsWith(k)&&(k.ends
 
 function route(){
   const h=location.hash.slice(1);
-  const isHost=h==='host';
+  const isHost=h==='host'||(inClaude&&!h.startsWith('g-'));
   $('host').classList.toggle('show',isHost);
   $('env').style.display=isHost?'none':'';
   if(isHost){$('card').classList.remove('show');render();return}
@@ -288,9 +290,37 @@ $('openBtn').addEventListener('click',()=>{
 
 let guests=[];
 try{guests=JSON.parse(store.get('biwah-guests')||'[]');if(!Array.isArray(guests))guests=[]}catch(e){guests=[]}
-const save=()=>store.set('biwah-guests',JSON.stringify(guests));
+const GH='https://nimeshgyawali.github.io/sushil-sarala/';
 const selfHosted=/^https?:$/.test(location.protocol)&&!/claude|anthropic|usercontent/i.test(location.hostname);
-if(selfHosted){$('base').value=location.origin+location.pathname}else{$('base').value=store.get('biwah-base')}
+const inClaude=!selfHosted&&location.protocol!=='file:';
+$('base').value=GH;$('base').readOnly=true;
+let migrated=false,db=null,dbState=inClaude?'wait':'local';
+guests.forEach((g,i)=>{if(!g.ms)g.ms=i});
+const order=()=>guests.sort((a,b)=>(a.ms||0)-(b.ms||0));
+const saveLocal=()=>store.set('biwah-guests',JSON.stringify(guests));
+const clean=g=>({id:g.id,t:g.t,n:g.n,p:+g.p||1,sent:g.sent||'',via:g.via||'',at:g.at||'',ms:g.ms||Date.now()});
+let pending=Promise.resolve();
+const queue=fn=>{pending=pending.then(fn).catch(err=>{console.error(err);showSync('err')});return pending};
+function persist(g){saveLocal();if(db)queue(()=>db.doc('guests/'+g.id).set(clean(g)))}
+function drop(g){guests=guests.filter(x=>x!==g);saveLocal();if(db)queue(()=>db.doc('guests/'+g.id).delete())}
+function showSync(st){dbState=st;const el=$('sync');if(!el)return;
+  el.className='sync '+st;
+  el.textContent={wait:'स्थायी सूचीसँग जोडिँदैछ…',ok:'स्थायी सूची · जुनसुकै उपकरणमा उही सूची देखिन्छ',err:'स्थायी सूचीमा सेभ हुन सकेन — इन्टरनेट जाँच्नुहोस्। यो उपकरणमा भने सुरक्षित छ।',off:'स्थायी सूची जोडिन सकेन — Claude मा लगइन भएर खोल्नुहोस्। अहिले यो उपकरणमा मात्र सुरक्षित हुन्छ।',local:'यो पेजमा सूची यही उपकरणमा मात्र रहन्छ। स्थायी सूचीका लागि Claude को निजी लिङ्क प्रयोग गर्नुहोस्।'}[st]}
+async function connect(){
+  if(!inClaude){showSync('local');return}
+  showSync('wait');
+  const t=setTimeout(()=>{if(!db)showSync('off')},12000);
+  try{db=window.claude&&await window.claude.use('db')}catch(e){db=null}
+  if(!db){clearTimeout(t);showSync('off');return}
+  db.collection('guests').onSnapshot(snap=>{
+    clearTimeout(t);
+    if(snap.metadata&&snap.metadata.fromCache&&!snap.docs.length)return;
+    if(!snap.docs.length&&!migrated&&guests.length){migrated=true;guests.forEach(g=>{if(!g.ms)g.ms=Date.now();persist(g)});showSync('ok');render();return}
+    migrated=true;
+    guests=snap.docs.map(d=>({...d.data()}));order();saveLocal();showSync('ok');if($('host').classList.contains('show'))render();
+  },err=>{clearTimeout(t);console.error(err);showSync('err')});
+  db.doc('settings/main').onSnapshot(sn=>{if(sn.exists){const d=sn.data();if(d.pd){Object.assign(PD,d.pd);store.set('biwah-pdef',JSON.stringify(PD));syncPD()}if(d.deft){$('deft').value=d.deft}}},()=>{});
+}
 $('base').addEventListener('input',()=>store.set('biwah-base',$('base').value));
 $('names').value=store.get('biwah-names');
 $('names').addEventListener('input',()=>{store.set('biwah-names',$('names').value);$('err').textContent=''});
@@ -298,7 +328,10 @@ $('deft').value=store.get('biwah-deft')||'m';
 const PD0={m:1,f:1,b:2,u:1,c:4};
 let PD={...PD0};try{Object.assign(PD,JSON.parse(store.get('biwah-pdef')||'{}'))}catch(e){}
 $('pdef').innerHTML=Object.keys(T).map(k=>`<label>${T[k]}<input type="number" min="1" max="30" step="1" data-pd="${k}" value="${+PD[k]||PD0[k]}"></label>`).join('');
-$('pdef').addEventListener('input',e=>{const k=e.target.dataset.pd;if(!k)return;PD[k]=Math.max(1,Math.min(30,parseInt(e.target.value)||PD0[k]));store.set('biwah-pdef',JSON.stringify(PD))});
+function syncPD(){for(const i of $('pdef').querySelectorAll('input'))if(document.activeElement!==i)i.value=+PD[i.dataset.pd]||PD0[i.dataset.pd]}
+const saveSettings=()=>{if(db)queue(()=>db.doc('settings/main').set({pd:{...PD},deft:$('deft').value}))};
+$('pdef').addEventListener('change',e=>{const k=e.target.dataset.pd;if(!k)return;PD[k]=Math.max(1,Math.min(30,parseInt(e.target.value)||PD0[k]));e.target.value=PD[k];store.set('biwah-pdef',JSON.stringify(PD));saveSettings()});
+$('deft').addEventListener('change',saveSettings);
 $('deft').addEventListener('change',()=>store.set('biwah-deft',$('deft').value));
 const baseURL=()=>$('base').value.trim().split('#')[0];
 const urlOf=g=>baseURL()+'#g-'+enc(g.t+'|'+g.n);
@@ -314,8 +347,8 @@ $('add').addEventListener('click',()=>{
   let added=0,dup=0;
   for(const line of lines){const g=splitLine(line,def);
     if(guests.some(x=>x.n===g.n&&x.t===g.t)){dup++;continue}
-    guests.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:g.t,n:g.n,p:+PD[g.t]||PD0[g.t]||1,sent:'',via:'',at:stamp()});added++}
-  save();$('names').value='';store.set('biwah-names','');
+    const ng={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:g.t,n:g.n,p:+PD[g.t]||PD0[g.t]||1,sent:'',via:'',at:stamp(),ms:Date.now()+added};guests.push(ng);persist(ng);added++}
+ $('names').value='';store.set('biwah-names','');
   $('err').textContent=dup?np(dup)+' जना पहिल्यै सूचीमा भएकाले दोहोर्‍याइएन।':'';
   render();
 });
@@ -348,7 +381,7 @@ function render(){
     </div>`}).join('');
 }
 const gOf=el=>{const r=el.closest('.g');return r&&guests.find(x=>x.id===r.dataset.id)};
-const mark=(g,v)=>{g.sent=stamp();g.via=v;save()};
+const mark=(g,v)=>{g.sent=stamp();g.via=v;persist(g)};
 $('gl').addEventListener('click',e=>{
   const a=e.target.closest('[data-a]');if(!a)return;const g=gOf(a);if(!g)return;
   if(!baseURL()&&['wa','ms','cp','view'].includes(a.dataset.a)){e.preventDefault();$('err').textContent='पहिले “सेटिङ” मा निमन्त्रणाको मूल लिङ्क राख्नुहोस्।';document.querySelector('details').open=true;return}
@@ -356,19 +389,19 @@ $('gl').addEventListener('click',e=>{
   if(k==='wa'){mark(g,'wa');setTimeout(render,300)}
   else if(k==='ms'){navigator.clipboard.writeText(msgOf(g)).catch(()=>{});mark(g,'ms');setTimeout(render,300)}
   else if(k==='cp'){navigator.clipboard.writeText(urlOf(g)).then(()=>{mark(g,'cp');render()},()=>{a.textContent='कपी हुन सकेन'})}
-  else if(k==='undo'){g.sent='';g.via='';save();render()}
-  else if(k==='del'){const r=a.closest('.g');if(r.dataset.c==='1'){guests=guests.filter(x=>x!==g);save();render()}else{r.dataset.c='1';a.textContent='पक्का हटाउने? फेरि थिच्नुहोस्';a.classList.add('warn');setTimeout(()=>{if(r.isConnected){r.dataset.c='';a.textContent='हटाउनुहोस्';a.classList.remove('warn')}},4000)}}
+  else if(k==='undo'){g.sent='';g.via='';persist(g);render()}
+  else if(k==='del'){const r=a.closest('.g');if(r.dataset.c==='1'){drop(g);render()}else{r.dataset.c='1';a.textContent='पक्का हटाउने? फेरि थिच्नुहोस्';a.classList.add('warn');setTimeout(()=>{if(r.isConnected){r.dataset.c='';a.textContent='हटाउनुहोस्';a.classList.remove('warn')}},4000)}}
   else if(k==='edit'){const r=a.closest('.g');r.querySelector('.edit').hidden=false;r.querySelector('.nm2').hidden=true;const inp=r.querySelector('[data-k=n]');inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)}
   else if(k==='cancel'){render()}
   else if(k==='save'){const r=a.closest('.g');const v=r.querySelector('[data-k=n]').value.trim();if(!v){r.querySelector('[data-k=n]').focus();return}
-    if(v!==g.n){g.n=v;if(g.sent){g.sent='';g.via='';$('err').textContent='नाम बदलिएकाले लिङ्क पनि बदलियो — फेरि पठाउनुहोस्।'}}save();render()}
+    if(v!==g.n){g.n=v;if(g.sent){g.sent='';g.via='';$('err').textContent='नाम बदलिएकाले लिङ्क पनि बदलियो — फेरि पठाउनुहोस्।'}}persist(g);render()}
 });
 $('gl').addEventListener('change',e=>{
   const el=e.target.closest('[data-k]');if(!el)return;const g=gOf(el);if(!g)return;
   if(el.dataset.k==='n')return;
   if(el.dataset.k==='t'){g.t=el.value;g.p=+PD[g.t]||PD0[g.t]||1}
   else g.p=Math.max(1,Math.min(30,parseInt(el.value)||1));
-  save();render();
+  persist(g);render();
 });
 $('gl').addEventListener('keydown',e=>{if(e.target.dataset&&e.target.dataset.k==='n'){if(e.key==='Enter'){e.preventDefault();e.target.closest('.g').querySelector('[data-a=save]').click()}else if(e.key==='Escape')render()}});
 $('q').addEventListener('input',render);$('flt').addEventListener('change',render);
@@ -376,19 +409,20 @@ $('q').addEventListener('input',render);$('flt').addEventListener('change',rende
 const csvCell=v=>/[",\n]/.test(v=String(v??''))?'"'+v.replace(/"/g,'""')+'"':v;
 const toCSV=()=>['क्र.सं.,सम्बोधन,नाम,जना,स्थिति,माध्यम,पठाएको समय,लिङ्क'].concat(guests.map((g,i)=>[i+1,T[g.t]||'',g.n,g.p,g.sent?'पठाइयो':'बाँकी',via[g.via]||'',g.sent,baseURL()?urlOf(g):''].map(csvCell).join(','))).join('\n');
 $('csvCopy').addEventListener('click',()=>navigator.clipboard.writeText(toCSV().replace(/,/g,'\t')).then(()=>$('note').textContent='सूची कपी भयो — Excel वा Google Sheets मा पेस्ट गर्नुहोस्।',()=>$('note').textContent='कपी हुन सकेन।'));
-$('csvDl').addEventListener('click',()=>{try{const b=new Blob(['﻿'+toCSV()],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='guest-list.csv';document.body.appendChild(a);a.click();a.remove();$('note').textContent='डाउनलोड सुरु भयो। नभएमा “सूची कपी” प्रयोग गर्नुहोस्।'}catch(e){$('note').textContent='यहाँ डाउनलोड हुन सकेन — “सूची कपी” प्रयोग गर्नुहोस्।'}});
+$('csvDl').addEventListener('click',async()=>{if(inClaude){try{const dl=window.claude&&await window.claude.use('downloads');if(!dl)throw 0;await dl.save({filename:'sushil-sarala-guest-list.csv',data:'\ufeff'+toCSV()});$('note').textContent='CSV सेभ भयो।'}catch(e){$('note').textContent='डाउनलोड हुन सकेन — “सूची कपी” प्रयोग गर्नुहोस्।'}return}
+  try{const b=new Blob(['﻿'+toCSV()],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='guest-list.csv';document.body.appendChild(a);a.click();a.remove();$('note').textContent='डाउनलोड सुरु भयो। नभएमा “सूची कपी” प्रयोग गर्नुहोस्।'}catch(e){$('note').textContent='यहाँ डाउनलोड हुन सकेन — “सूची कपी” प्रयोग गर्नुहोस्।'}});
 const parseCSV=t=>{const rows=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===','){r.push(c);c=''}else if(ch==='\n'){r.push(c);rows.push(r);r=[];c=''}else if(ch!=='\r')c+=ch}if(c||r.length){r.push(c);rows.push(r)}return rows};
 $('csvIn').addEventListener('change',async e=>{
   const f=e.target.files[0];if(!f)return;const rows=parseCSV((await f.text()).replace(/^﻿/,'')).slice(1);
   const rev=Object.fromEntries(Object.entries(T).map(([k,v])=>[v,k]));const vrev=Object.fromEntries(Object.entries(via).map(([k,v])=>[v,k]));let n=0;
   for(const r of rows){const nm=(r[2]||'').trim();if(!nm)continue;const t=rev[(r[1]||'').trim()]||'m';
     if(guests.some(x=>x.n===nm&&x.t===t))continue;
-    guests.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t,n:nm,p:Math.max(1,parseInt(r[3])||1),sent:(r[4]||'').trim()==='पठाइयो'?(r[6]||'').trim():'',via:vrev[(r[5]||'').trim()]||'',at:stamp()});n++}
-  save();render();$('note').textContent=np(n)+' जना सूचीमा फर्काइयो।';e.target.value='';
+    const ng={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t,n:nm,p:Math.max(1,parseInt(r[3])||1),sent:(r[4]||'').trim()==='पठाइयो'?(r[6]||'').trim():'',via:vrev[(r[5]||'').trim()]||'',at:stamp(),ms:Date.now()+n};guests.push(ng);persist(ng);n++}
+  render();$('note').textContent=np(n)+' जना सूचीमा फर्काइयो।';e.target.value='';
 });
 $('preview').addEventListener('click',()=>{const g=guests[0]||{t:'m',n:'राम बहादुर थापा'};location.hash='g-'+enc(g.t+'|'+g.n)});
 
-window.addEventListener('hashchange',route);route();
+window.addEventListener('hashchange',route);route();connect();
 }
 </script>
 </body>
