@@ -3,6 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#4a0610">
+<meta name="description" content="सुशील र सरलाको शुभ विवाहको उपलक्ष्यमा प्रीतिभोज — २०८३ मंसिर २७, होटल पौवा, बुटवल">
+<meta property="og:type" content="website">
+<meta property="og:title" content="शुभ विवाह — प्रीतिभोज निमन्त्रणा">
+<meta property="og:description" content="सुशील र सरलाको शुभ विवाहको उपलक्ष्यमा प्रीतिभोज · २०८३ मंसिर २७, बेलुकी ४:३० · होटल पौवा, बुटवल">
+<meta property="og:image" content="https://nimeshgyawali.github.io/sushil-sarala/preview.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://nimeshgyawali.github.io/sushil-sarala/">
+<meta name="twitter:card" content="summary_large_image">
 <title>शुभ विवाह निमन्त्रणा</title>
 <meta name="claude:search" content="A digital Nepali wedding invitation card in traditional deep red and gold. Guests tap a sealed envelope bearing their name and the card slides out, showing the couple, the reception party date, time and a map button. Couples and whole families get their own label. A host panel creates a personal link for each guest to send by WhatsApp or Messenger.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,6 +24,7 @@
    LAYOUT: one centred card column, sections stacked: blessing, couple and families, invitation text, party, venue, hosts */
 :root{color-scheme:light;--red:#7a0f1a;--deep:#4a0610;--gold:#d9a441;--gold2:#f3d48a;--cream:#fff6e6;--ink:#3a0a10;--mari:#f2a541}
 *{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--deep);color:var(--ink);font:17px/1.7 Mukta,"Noto Sans Devanagari",sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Yatra One",serif;font-weight:400;margin:0;text-wrap:balance}
 button{font:inherit;cursor:pointer}
@@ -28,7 +38,7 @@ button{font:inherit;cursor:pointer}
 #env{min-height:100svh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 40%,#9b1726,var(--deep) 75%);transition:opacity .8s}
 #env.gone{opacity:0;pointer-events:none}
 .envwrap{width:min(420px,92vw);text-align:center;color:var(--gold2)}
-.envelope{position:relative;width:100%;aspect-ratio:1.45;margin:22px 0;border:0;padding:0;background:none;perspective:900px}
+.envelope{position:relative;width:100%;aspect-ratio:1.45;margin:22px 0;touch-action:manipulation;border:0;padding:0;background:none;perspective:900px}
 .e-back{position:absolute;inset:0;background:#8c1220;border-radius:6px;box-shadow:0 20px 40px #0008}
 .e-card{position:absolute;left:6%;right:6%;top:8%;bottom:8%;background:var(--cream);border-radius:4px;transition:transform 1s .5s;display:grid;place-items:center;font-family:"Yatra One";color:var(--red);font-size:22px}
 .e-front{position:absolute;inset:0;border-radius:6px;background:linear-gradient(160deg,#a3182a,#7a0f1a);clip-path:polygon(0 30%,50% 62%,100% 30%,100% 100%,0 100%);display:flex;align-items:flex-end;justify-content:center;padding-bottom:9%}
@@ -121,6 +131,7 @@ button{font:inherit;cursor:pointer}
 .pgrid b{display:block;font-family:"Yatra One";font-weight:400;color:var(--red);font-size:clamp(19px,5vw,23px);line-height:1.3}
 .pgrid span{font-size:15px;color:#6b4a3a}
 .sample{font-size:13px;color:#8a5a2a;margin:8px 0 0}
+@media(max-width:480px){#card{padding:10px 6px 32px}.paper{padding:62px 20px 60px}.invite,.intro{font-size:17px}.verse{font-size:15px}.map{width:100%;justify-content:center}}
 @media(max-width:420px){.pgrid{grid-template-columns:1fr}.pgrid div+div{border-inline-start:0;border-top:1px dashed var(--gold)}}
 .venue{margin-top:30px}
 .venue p{margin:0 0 14px}
@@ -184,12 +195,16 @@ button{font:inherit;cursor:pointer}
 .g .meta select{width:auto;padding:4px 8px;font-size:15px}
 .g .meta input{width:68px;padding:4px 8px;font-size:15px}
 .g .acts{grid-column:2/4;display:flex;gap:6px;flex-wrap:wrap}
+.g .acts2{padding-top:6px;border-top:1px dashed #e8c98a}
+.g .edit{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 4px}.g .edit[hidden]{display:none}.g .edit input{flex:1 1 180px;width:auto}
+.btn.dl{color:#a3262f;border-color:#d79a9e}.btn.warn{background:#a3262f;color:#fff;border-color:#a3262f}
+.nm2[hidden]{display:none}
 .g .del{background:none;border:0;color:#a05050;font-size:22px;line-height:1;min-width:38px;min-height:38px}
 .tag{display:inline-block;background:#e4f4e8;color:#1d6b35;border-radius:999px;padding:1px 10px;font-size:13px}
 .tag.no2{background:#fbeee0;color:#8a4a10}
 .empty{background:#fff;border:1px dashed #d9a441;border-radius:10px;padding:20px;text-align:center;color:#7a5a4a}
 details{margin-top:12px}summary{cursor:pointer;color:var(--red);font-weight:600;min-height:40px;display:flex;align-items:center}
-@media(max-width:520px){.g{grid-template-columns:1.8em minmax(0,1fr) auto}}
+@media(max-width:520px){.g{grid-template-columns:1.6em minmax(0,1fr) 0}.g .acts{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.g .acts .btn{justify-content:center;padding:4px 6px;text-align:center;line-height:1.25}}
 </style>
 <section id="host" aria-label="निमन्त्रणा पठाउने">
  <div class="hp">
@@ -216,7 +231,7 @@ details{margin-top:12px}summary{cursor:pointer;color:var(--red);font-weight:600;
   <h2>अतिथि सूची</h2>
   <div class="tools">
     <input id="q" type="search" placeholder="नामले खोज्नुहोस्" aria-label="खोज्नुहोस्">
-    <select id="flt" aria-label="छान्नुहोस्"><option value="all">सबै</option><option value="todo">पठाउन बाँकी</option><option value="sent">पठाइसकेको</option><option value="m">श्रीमान्</option><option value="f">श्रीमती</option><option value="b">दम्पती</option><option value="u">सुश्री</option><option value="c">चुलो</option></select>
+    <select id="flt" aria-label="छान्नुहोस्"><option value="all">सबै कार्ड</option><option value="todo">पठाउन बाँकी</option><option value="sent">पठाइसकेको</option><option value="m">श्रीमान्</option><option value="f">श्रीमती</option><option value="b">दम्पती</option><option value="u">सुश्री</option><option value="c">चुलो</option></select>
   </div>
   <div class="gl" id="gl"></div>
 
@@ -325,29 +340,37 @@ function render(){
     return `<div class="g${g.sent?' done':''}" data-id="${esc(g.id)}">
       <span class="no">${np(i+1)}</span>
       <div><div class="nm2">${esc(display(g))}</div>
+        <div class="edit" hidden><input data-k="n" value="${esc(g.n)}" aria-label="नाम बदल्नुहोस्"><button class="btn sm" data-a="save">सेभ</button><button class="btn sm s" data-a="cancel">रद्द</button></div>
         <div class="meta"><select data-k="t" aria-label="सम्बोधन">${opts}</select><label style="margin:0;font-weight:400;display:inline-flex;gap:6px;align-items:center">जना <input data-k="p" type="number" min="1" max="30" value="${+g.p||1}"></label>${st}</div></div>
-      <button class="del" data-a="del" aria-label="हटाउनुहोस्">×</button>
-      <div class="acts"><a class="btn sm wa" data-a="wa" href="https://wa.me/?text=${encodeURIComponent(msgOf(g))}" target="_blank" rel="noopener">WhatsApp</a><a class="btn sm ms" data-a="ms" href="${msgrHref(g)}" target="_blank" rel="noopener">Messenger</a><button class="btn sm s" data-a="cp">लिङ्क कपी</button>${g.sent?'<button class="btn sm s" data-a="undo">बाँकीमा फर्काउनुहोस्</button>':''}</div>
+      <span></span>
+      <div class="acts"><a class="btn sm wa" data-a="wa" href="https://wa.me/?text=${encodeURIComponent(msgOf(g))}" target="_blank" rel="noopener">WhatsApp</a><a class="btn sm ms" data-a="ms" href="${msgrHref(g)}" target="_blank" rel="noopener">Messenger</a><button class="btn sm s" data-a="cp">लिङ्क कपी</button></div>
+      <div class="acts acts2"><a class="btn sm s" data-a="view" href="${baseURL()?esc(urlOf(g)):'#host'}" target="_blank" rel="noopener">कार्ड हेर्नुहोस्</a><button class="btn sm s" data-a="edit">नाम बदल्नुहोस्</button>${g.sent?'<button class="btn sm s" data-a="undo">बाँकीमा फर्काउनुहोस्</button>':''}<button class="btn sm s dl" data-a="del">हटाउनुहोस्</button></div>
     </div>`}).join('');
 }
 const gOf=el=>{const r=el.closest('.g');return r&&guests.find(x=>x.id===r.dataset.id)};
 const mark=(g,v)=>{g.sent=stamp();g.via=v;save()};
 $('gl').addEventListener('click',e=>{
   const a=e.target.closest('[data-a]');if(!a)return;const g=gOf(a);if(!g)return;
-  if(!baseURL()&&a.dataset.a!=='del'&&a.dataset.a!=='undo'){e.preventDefault();$('err').textContent='पहिले “सेटिङ” मा निमन्त्रणाको मूल लिङ्क राख्नुहोस्।';document.querySelector('details').open=true;return}
+  if(!baseURL()&&['wa','ms','cp','view'].includes(a.dataset.a)){e.preventDefault();$('err').textContent='पहिले “सेटिङ” मा निमन्त्रणाको मूल लिङ्क राख्नुहोस्।';document.querySelector('details').open=true;return}
   const k=a.dataset.a;
   if(k==='wa'){mark(g,'wa');setTimeout(render,300)}
   else if(k==='ms'){navigator.clipboard.writeText(msgOf(g)).catch(()=>{});mark(g,'ms');setTimeout(render,300)}
   else if(k==='cp'){navigator.clipboard.writeText(urlOf(g)).then(()=>{mark(g,'cp');render()},()=>{a.textContent='कपी हुन सकेन'})}
   else if(k==='undo'){g.sent='';g.via='';save();render()}
-  else if(k==='del'){const r=a.closest('.g');if(r.dataset.c==='1'){guests=guests.filter(x=>x!==g);save();render()}else{r.dataset.c='1';a.textContent='?';a.setAttribute('aria-label','फेरि थिचेर हटाउनुहोस्');setTimeout(()=>{if(r.isConnected){r.dataset.c='';a.textContent='×'}},3000)}}
+  else if(k==='del'){const r=a.closest('.g');if(r.dataset.c==='1'){guests=guests.filter(x=>x!==g);save();render()}else{r.dataset.c='1';a.textContent='पक्का हटाउने? फेरि थिच्नुहोस्';a.classList.add('warn');setTimeout(()=>{if(r.isConnected){r.dataset.c='';a.textContent='हटाउनुहोस्';a.classList.remove('warn')}},4000)}}
+  else if(k==='edit'){const r=a.closest('.g');r.querySelector('.edit').hidden=false;r.querySelector('.nm2').hidden=true;const inp=r.querySelector('[data-k=n]');inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)}
+  else if(k==='cancel'){render()}
+  else if(k==='save'){const r=a.closest('.g');const v=r.querySelector('[data-k=n]').value.trim();if(!v){r.querySelector('[data-k=n]').focus();return}
+    if(v!==g.n){g.n=v;if(g.sent){g.sent='';g.via='';$('err').textContent='नाम बदलिएकाले लिङ्क पनि बदलियो — फेरि पठाउनुहोस्।'}}save();render()}
 });
 $('gl').addEventListener('change',e=>{
   const el=e.target.closest('[data-k]');if(!el)return;const g=gOf(el);if(!g)return;
+  if(el.dataset.k==='n')return;
   if(el.dataset.k==='t'){g.t=el.value;g.p=+PD[g.t]||PD0[g.t]||1}
   else g.p=Math.max(1,Math.min(30,parseInt(el.value)||1));
   save();render();
 });
+$('gl').addEventListener('keydown',e=>{if(e.target.dataset&&e.target.dataset.k==='n'){if(e.key==='Enter'){e.preventDefault();e.target.closest('.g').querySelector('[data-a=save]').click()}else if(e.key==='Escape')render()}});
 $('q').addEventListener('input',render);$('flt').addEventListener('change',render);
 
 const csvCell=v=>/[",\n]/.test(v=String(v??''))?'"'+v.replace(/"/g,'""')+'"':v;
