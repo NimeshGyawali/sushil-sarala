@@ -162,12 +162,23 @@ class H(http.server.BaseHTTPRequestHandler):
         if parts == ['setup'] and m == 'POST':
             if nusers:
                 return self.send(403, {'error': 'already set up'})
+            tf = os.path.join(os.path.dirname(DB), 'setup-token')
+            try:
+                want = open(tf).read().strip()
+            except OSError:
+                want = ''
+            if not want or not hmac.compare_digest(want, str(d.get('token') or '')):
+                return self.send(403, {'error': 'setup link'})
             u, pw = clean_name(d.get('username')).lower(), str(d.get('password') or '')
             if not valid_user(u) or len(pw) < 8:
                 return self.send(400, {'error': 'invalid'})
             salt = secrets.token_hex(16)
             c.execute('INSERT INTO users VALUES(?,?,?,?,?)', (u, salt, hashpw(pw, salt), 'admin', now()))
             log(c, u, 'setup', 'admin account created')
+            try:
+                os.remove(tf)
+            except OSError:
+                pass
             return self.send(200, {'ok': True, 'user': {'username': u, 'role': 'admin'}}, extra=self.set_session(c, u))
 
         if parts == ['login'] and m == 'POST':
@@ -329,5 +340,11 @@ class H(http.server.BaseHTTPRequestHandler):
 
 if __name__ == '__main__':
     init()
+    tf = os.path.join(os.path.dirname(DB), 'setup-token')
+    with db() as c:
+        if not c.execute('SELECT COUNT(*) FROM users').fetchone()[0] and not os.path.exists(tf):
+            with open(tf, 'w') as f:
+                f.write(secrets.token_urlsafe(18))
+            os.chmod(tf, 0o600)
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', int(os.environ.get('PORT', '8080'))), H)
     srv.serve_forever()

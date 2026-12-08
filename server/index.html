@@ -325,7 +325,7 @@ function sync(st,msg){const el=$('sync');el.className='sync '+st;el.textContent=
 /* ---------- routing */
 function route(){
   const h=location.hash.slice(1);
-  const isHost=h==='host'||h.startsWith('join-');
+  const isHost=h==='host'||h.startsWith('join-')||h.startsWith('setup-');
   $('host').classList.toggle('show',isHost);
   $('env').style.display=isHost?'none':'';
   if(isHost){$('card').classList.remove('show');startHost(h);return}
@@ -344,14 +344,15 @@ $('openBtn').addEventListener('click',()=>{
 });
 
 /* ---------- auth */
-let authMode='login',joinToken='';
+let authMode='login',joinToken='',setupToken='';
 async function startHost(h){
   if(h.startsWith('join-')){
     joinToken=h.slice(5);
     try{const j=await api('invite?t='+encodeURIComponent(joinToken));showAuth('join',j.username)}catch(e){showAuth('login');$('aerr').textContent='यो लिङ्कको म्याद सकियो वा पहिल्यै प्रयोग भयो। एडमिनसँग नयाँ लिङ्क माग्नुहोस्।'}
     return;
   }
-  try{const s=await api('status');if(s.needsSetup)return showAuth('setup');if(!s.user)return showAuth('login');me=s.user;showApp()}
+  if(h.startsWith('setup-'))setupToken=h.slice(6);
+  try{const s=await api('status');if(s.needsSetup){if(!setupToken){showAuth('login');$('aerr').textContent='खाता अझै बनेको छैन। एडमिन खाता बनाउन विशेष सेटअप लिङ्क प्रयोग गर्नुहोस्।';return}return showAuth('setup')}if(!s.user)return showAuth('login');me=s.user;showApp()}
   catch(e){showAuth('login');$('aerr').textContent='सर्भरसँग जोडिन सकेन। इन्टरनेट जाँचेर फेरि खोल्नुहोस्।'}
 }
 function showAuth(mode,user){
@@ -375,11 +376,11 @@ $('authForm').addEventListener('submit',async e=>{
   }
   $('abtn').disabled=true;
   try{
-    const j=authMode==='setup'?await api('setup',{method:'POST',body:{username:u,password:p}}):
+    const j=authMode==='setup'?await api('setup',{method:'POST',body:{username:u,password:p,token:setupToken}}):
       authMode==='join'?await api('invite',{method:'POST',body:{token:joinToken,password:p}}):
       await api('login',{method:'POST',body:{username:u,password:p}});
     me=j.user;$('ap').value='';$('ap2').value='';
-    if(authMode==='join')history.replaceState(null,'','#host');
+    if(authMode!=='login')history.replaceState(null,'','#host');
     showApp();
   }catch(err){$('aerr').textContent=err.status===401?'नाम वा पासवर्ड मिलेन।':err.status===429?'धेरै पटक गलत भयो। १५ मिनेटपछि प्रयास गर्नुहोस्।':'हुन सकेन ('+err.message+')।'}
   finally{$('abtn').disabled=false}
