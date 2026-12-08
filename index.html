@@ -342,7 +342,7 @@ $('deft').addEventListener('change',()=>store.set('biwah-deft',$('deft').value))
 const baseURL=()=>$('base').value.trim().split('#')[0];
 const urlOf=g=>baseURL()+'#g-'+enc(g.t+'|'+g.n);
 const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-const msgOf=g=>'नमस्ते '+display(g)+', हाम्रो शुभ विवाहको उपलक्ष्यमा आयोजित प्रीतिभोजमा तपाईंलाई हार्दिक निमन्त्रणा छ। कृपया निमन्त्रणा कार्ड खोल्नुहोस्: '+urlOf(g);
+const msgOf=g=>display(g)+', हाम्रो शुभ विवाहको उपलक्ष्यमा आयोजित प्रीतिभोजमा तपाईंलाई हार्दिक निमन्त्रणा छ। कृपया निमन्त्रणा कार्ड खोल्नुहोस्: '+urlOf(g);
 const stamp=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const via={wa:'WhatsApp',ms:'Messenger',cp:'लिङ्क कपी'};
 
