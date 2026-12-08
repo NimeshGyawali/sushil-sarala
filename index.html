@@ -163,6 +163,9 @@ button{font:inherit;cursor:pointer}
 .btn.sm{min-height:38px;padding:4px 12px;font-size:15px}
 .btn.wa{background:#128c4a;color:#fff}.btn.ms{background:#0a66d8;color:#fff}
 .legend{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}.legend span{background:#fff;border:1px solid #e8c98a;border-radius:999px;padding:3px 12px;font-size:14px;color:#6b4a3a}.legend b{color:var(--red);font-weight:600}
+.pdef{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.pdef label{display:flex!important;align-items:center;justify-content:space-between;gap:8px;margin:0!important;background:#fff;border:1px solid #e8c98a;border-radius:8px;padding:6px 6px 6px 12px;font-weight:600;color:var(--red)}
+.pdef input{width:70px!important;padding:6px 8px!important}
 .err{color:#b00020;font-size:14px;margin:6px 0 0;min-height:1em}
 .ok{color:#1d6b35;font-size:14px;margin:6px 0 0}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:8px 0 4px}
@@ -203,9 +206,10 @@ details{margin-top:12px}summary{cursor:pointer;color:var(--red);font-weight:600;
   <div class="row">
     <label for="deft" style="margin:0">सम्बोधन नलेखेमा</label>
     <select id="deft" style="width:auto"><option value="m">श्रीमान्</option><option value="f">श्रीमती</option><option value="b">श्रीमान् तथा श्रीमती</option><option value="u">सुश्री</option><option value="c">चुलो (सपरिवार)</option></select>
-    <label for="famn" style="margin:0">चुलोमा अनुमानित जना</label>
-    <input id="famn" type="number" min="1" max="30" value="4" style="width:80px">
   </div>
+  <label style="margin-top:14px">अनुमानित जना (सुरुको सङ्ख्या)</label>
+  <div class="pdef" id="pdef"></div>
+  <p class="hint">नयाँ थपिने अतिथिमा यही सङ्ख्या लाग्छ। सूचीमा हरेक अतिथिको जना पठाउनुअघि बदल्न सकिन्छ।</p>
   <p class="err" id="err"></p>
   <div class="row"><button class="btn" id="add">सूचीमा थप्नुहोस्</button></div>
 
@@ -276,6 +280,10 @@ $('base').addEventListener('input',()=>store.set('biwah-base',$('base').value));
 $('names').value=store.get('biwah-names');
 $('names').addEventListener('input',()=>{store.set('biwah-names',$('names').value);$('err').textContent=''});
 $('deft').value=store.get('biwah-deft')||'m';
+const PD0={m:1,f:1,b:2,u:1,c:4};
+let PD={...PD0};try{Object.assign(PD,JSON.parse(store.get('biwah-pdef')||'{}'))}catch(e){}
+$('pdef').innerHTML=Object.keys(T).map(k=>`<label>${T[k]}<input type="number" min="1" max="30" step="1" data-pd="${k}" value="${+PD[k]||PD0[k]}"></label>`).join('');
+$('pdef').addEventListener('input',e=>{const k=e.target.dataset.pd;if(!k)return;PD[k]=Math.max(1,Math.min(30,parseInt(e.target.value)||PD0[k]));store.set('biwah-pdef',JSON.stringify(PD))});
 $('deft').addEventListener('change',()=>store.set('biwah-deft',$('deft').value));
 const baseURL=()=>$('base').value.trim().split('#')[0];
 const urlOf=g=>baseURL()+'#g-'+enc(g.t+'|'+g.n);
@@ -287,11 +295,11 @@ const via={wa:'WhatsApp',ms:'Messenger',cp:'लिङ्क कपी'};
 $('add').addEventListener('click',()=>{
   const lines=$('names').value.split('\n').map(s=>s.trim()).filter(Boolean);
   if(!lines.length){$('err').textContent='कम्तीमा एक जना अतिथिको नाम लेख्नुहोस्।';return}
-  const def=$('deft').value,fam=Math.max(1,parseInt($('famn').value)||4);
+  const def=$('deft').value;
   let added=0,dup=0;
   for(const line of lines){const g=splitLine(line,def);
     if(guests.some(x=>x.n===g.n&&x.t===g.t)){dup++;continue}
-    guests.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:g.t,n:g.n,p:g.t==='c'?fam:g.t==='b'?2:1,sent:'',via:'',at:stamp()});added++}
+    guests.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:g.t,n:g.n,p:+PD[g.t]||PD0[g.t]||1,sent:'',via:'',at:stamp()});added++}
   save();$('names').value='';store.set('biwah-names','');
   $('err').textContent=dup?np(dup)+' जना पहिल्यै सूचीमा भएकाले दोहोर्‍याइएन।':'';
   render();
@@ -336,7 +344,7 @@ $('gl').addEventListener('click',e=>{
 });
 $('gl').addEventListener('change',e=>{
   const el=e.target.closest('[data-k]');if(!el)return;const g=gOf(el);if(!g)return;
-  if(el.dataset.k==='t'){g.t=el.value;if(g.t==='c'&&g.p<3)g.p=Math.max(2,parseInt($('famn').value)||4);if(g.t==='b'&&g.p<2)g.p=2}
+  if(el.dataset.k==='t'){g.t=el.value;g.p=+PD[g.t]||PD0[g.t]||1}
   else g.p=Math.max(1,Math.min(30,parseInt(el.value)||1));
   save();render();
 });
