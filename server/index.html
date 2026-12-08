@@ -326,7 +326,7 @@ const PD0={m:1,f:1,b:2,u:1,c:4};
 let PD={...PD0},guests=[],me=null,timer=null;
 const BASE=location.origin+'/';
 const urlOf=g=>BASE+'#g-'+enc(g.t+'|'+g.n);
-const msgOf=g=>'नमस्ते '+display(g)+', हाम्रो शुभ विवाहको उपलक्ष्यमा आयोजित प्रीतिभोजमा तपाईंलाई हार्दिक निमन्त्रणा छ। कृपया निमन्त्रणा कार्ड खोल्नुहोस्: '+urlOf(g);
+const msgOf=g=>'नमस्ते '+display(g)+',\n\nचि. सुशील ज्ञवाली र सुश्री सरला पोखरेलको शुभ विवाहको उपलक्ष्यमा आयोजित प्रीतिभोजमा ज्ञवाली परिवारको तर्फबाट तपाईंलाई हार्दिक निमन्त्रणा छ।\n\n📅 २०८३ मंसिर २७, आइतबार, बेलुकी ४:३० बजेदेखि\n📍 होटल पौवा, बुटवल\n\nनिमन्त्रणा कार्ड: '+urlOf(g);
 const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 const canShare=mobile&&typeof navigator.share==='function';
 
