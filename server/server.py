@@ -110,7 +110,11 @@ class H(http.server.BaseHTTPRequestHandler):
     def static(self, path):
         files = {'/': ('index.html', 'text/html; charset=utf-8', 'no-cache'),
                  '/index.html': ('index.html', 'text/html; charset=utf-8', 'no-cache'),
-                 '/preview.jpg': ('preview.jpg', 'image/jpeg', 'public, max-age=86400')}
+                 '/preview.jpg': ('preview.jpg', 'image/jpeg', 'public, max-age=86400'),
+                 '/favicon.ico': ('favicon.ico', 'image/x-icon', 'public, max-age=86400'),
+                 '/icon-512.png': ('icon-512.png', 'image/png', 'public, max-age=86400'),
+                 '/apple-touch-icon.png': ('apple-touch-icon.png', 'image/png', 'public, max-age=86400'),
+                 '/robots.txt': ('robots.txt', 'text/plain; charset=utf-8', 'public, max-age=86400')}
         if path not in files:
             return self.send(404, {'error': 'not found'})
         name, ctype, cache = files[path]
